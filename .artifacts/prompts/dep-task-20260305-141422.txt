@@ -1,0 +1,1 @@
+Add a Product Reviews API endpoint with full CRUD operations. Each review should have a rating (1-5), title, body text, and be associated with a user and product ID. Include proper validation, database model, and API routes following the existing FastAPI patterns in the codebase.

@@ -4,7 +4,7 @@ from typing import Any
 from sqlmodel import Session, select
 
 from app.core.security import get_password_hash, verify_password
-from app.models import Item, ItemCreate, User, UserCreate, UserUpdate
+from app.models import Item, ItemCreate, Review, ReviewCreate, ReviewUpdate, User, UserCreate, UserUpdate
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
@@ -66,3 +66,24 @@ def create_item(*, session: Session, item_in: ItemCreate, owner_id: uuid.UUID) -
     session.commit()
     session.refresh(db_item)
     return db_item
+
+
+def create_review(
+    *, session: Session, review_in: ReviewCreate, user_id: uuid.UUID
+) -> Review:
+    db_review = Review.model_validate(review_in, update={"user_id": user_id})
+    session.add(db_review)
+    session.commit()
+    session.refresh(db_review)
+    return db_review
+
+
+def update_review(
+    *, session: Session, db_review: Review, review_in: ReviewUpdate
+) -> Review:
+    update_dict = review_in.model_dump(exclude_unset=True)
+    db_review.sqlmodel_update(update_dict)
+    session.add(db_review)
+    session.commit()
+    session.refresh(db_review)
+    return db_review

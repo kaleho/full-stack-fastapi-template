@@ -54,6 +54,7 @@ class User(UserBase, table=True):
         sa_type=DateTime(timezone=True),  # type: ignore
     )
     items: list["Item"] = Relationship(back_populates="owner", cascade_delete=True)
+    reviews: list["Review"] = Relationship(back_populates="reviewer", cascade_delete=True)
 
 
 # Properties to return via API, id is always required
@@ -105,6 +106,51 @@ class ItemPublic(ItemBase):
 
 class ItemsPublic(SQLModel):
     data: list[ItemPublic]
+    count: int
+
+
+# Shared properties
+class ReviewBase(SQLModel):
+    rating: int = Field(ge=1, le=5)
+    title: str = Field(min_length=1, max_length=255)
+    body: str = Field(min_length=1, max_length=2000)
+    product_id: uuid.UUID
+
+
+# Properties to receive on review creation
+class ReviewCreate(ReviewBase):
+    pass
+
+
+# Properties to receive on review update, all are optional
+class ReviewUpdate(SQLModel):
+    rating: int | None = Field(default=None, ge=1, le=5)
+    title: str | None = Field(default=None, min_length=1, max_length=255)
+    body: str | None = Field(default=None, min_length=1, max_length=2000)
+
+
+# Database model, database table inferred from class name
+class Review(ReviewBase, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    created_at: datetime | None = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
+    user_id: uuid.UUID = Field(
+        foreign_key="user.id", nullable=False, ondelete="CASCADE"
+    )
+    reviewer: User | None = Relationship(back_populates="reviews")
+
+
+# Properties to return via API, id is always required
+class ReviewPublic(ReviewBase):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    created_at: datetime | None = None
+
+
+class ReviewsPublic(SQLModel):
+    data: list[ReviewPublic]
     count: int
 
 
