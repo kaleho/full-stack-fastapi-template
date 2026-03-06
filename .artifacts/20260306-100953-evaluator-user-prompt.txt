@@ -1,0 +1,31 @@
+You are evaluating whether a coding task was completed successfully. Respond in a structured format.
+
+ORIGINAL TASK:
+Add a Product Reviews API endpoint with full CRUD operations. Each review should have a rating (1-5), title, body text, and be associated with a user and product ID. Include proper validation, database model, and API routes following the existing FastAPI patterns in the codebase.
+
+FILES MODIFIED:
+backend/app/api/main.py
+backend/app/crud.py
+backend/app/models.py
+.artifacts/
+backend/app/alembic/versions/3a8f2c1d4e5b_add_review_model.py
+backend/app/api/routes/reviews.py
+
+EXECUTION OUTPUT:
+
+
+TEST RESULTS:
+
+> test
+> bun run --filter frontend test
+
+sh: 1: bun: not found
+
+
+Evaluate the task completion and respond with:
+PASSED: yes or no
+CONFIDENCE: 0.0-1.0
+ISSUES: (list any issues, one per line starting with -)
+SUGGESTIONS: (list any suggestions, one per line starting with -)
+FEEDBACK: (brief overall feedback)
+

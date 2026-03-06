@@ -1,0 +1,152 @@
+{
+  "$defs": {
+    "LanguageEcosystem": {
+      "description": "Language package ecosystem",
+      "oneOf": [
+        {
+          "const": "NPM",
+          "description": "Node.js npm packages",
+          "type": "string"
+        },
+        {
+          "const": "PIP",
+          "description": "Python pip packages",
+          "type": "string"
+        },
+        {
+          "const": "CARGO",
+          "description": "Rust cargo packages",
+          "type": "string"
+        },
+        {
+          "const": "GEM",
+          "description": "Ruby gem packages",
+          "type": "string"
+        },
+        {
+          "const": "COMPOSER",
+          "description": "PHP composer packages",
+          "type": "string"
+        }
+      ]
+    },
+    "LanguagePackageDto": {
+      "description": "Claude-compliant DTO for language package",
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/LanguageEcosystem",
+          "description": "Language ecosystem this package belongs to"
+        },
+        "justification": {
+          "description": "Explanation of why this package is needed",
+          "type": "string"
+        },
+        "name": {
+          "description": "Package name (e.g., \"requests\", \"lodash\", \"serde\")",
+          "type": "string"
+        },
+        "version": {
+          "description": "Specific version if required, empty string if not specified",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "ecosystem",
+        "version",
+        "justification"
+      ],
+      "type": "object"
+    },
+    "PackageManager": {
+      "description": "Package manager for system-level packages",
+      "oneOf": [
+        {
+          "const": "APT",
+          "description": "Debian/Ubuntu apt package manager",
+          "type": "string"
+        },
+        {
+          "const": "APK",
+          "description": "Alpine apk package manager",
+          "type": "string"
+        },
+        {
+          "const": "YUM",
+          "description": "RedHat/CentOS yum package manager",
+          "type": "string"
+        },
+        {
+          "const": "BREW",
+          "description": "macOS Homebrew package manager",
+          "type": "string"
+        }
+      ]
+    },
+    "SystemPackageDto": {
+      "description": "Claude-compliant DTO for system package",
+      "properties": {
+        "justification": {
+          "description": "Explanation of why this package is needed",
+          "type": "string"
+        },
+        "name": {
+          "description": "Package name (e.g., \"build-essential\", \"git\", \"curl\")",
+          "type": "string"
+        },
+        "packageManager": {
+          "$ref": "#/$defs/PackageManager",
+          "description": "Package manager to use for installation"
+        },
+        "version": {
+          "description": "Specific version if required, empty string if not specified",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "packageManager",
+        "version",
+        "justification"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Claude-compliant DTO for dependency analysis result\n\nAll optional fields use empty strings instead of `Option<T>` to avoid\ngenerating `anyOf` in the JSON schema.",
+  "properties": {
+    "dependenciesNeeded": {
+      "description": "Whether any dependencies are needed for this task",
+      "type": "boolean"
+    },
+    "installationScriptContent": {
+      "description": "Complete installation script ready to execute\nEmpty string if no script needed",
+      "type": "string"
+    },
+    "languagePackages": {
+      "description": "Language-specific packages (npm, pip, cargo, etc.)\nEmpty array if none needed",
+      "items": {
+        "$ref": "#/$defs/LanguagePackageDto"
+      },
+      "type": "array"
+    },
+    "reasoning": {
+      "description": "Reasoning for why these dependencies are needed",
+      "type": "string"
+    },
+    "systemPackages": {
+      "description": "System-level packages (apt, yum, brew, etc.)\nEmpty array if none needed",
+      "items": {
+        "$ref": "#/$defs/SystemPackageDto"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "dependenciesNeeded",
+    "systemPackages",
+    "languagePackages",
+    "installationScriptContent",
+    "reasoning"
+  ],
+  "type": "object"
+}
